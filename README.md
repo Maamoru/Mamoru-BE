@@ -1,8 +1,10 @@
+<p align="center"><img src="https://raw.githubusercontent.com/Maamoru/Mamoru-FE/main/src/assets/brand/logo-full.png" alt="Mamoru" width="200"></p>
+
 # Mamoru-BE
 
 Backend API and IoT MQTT bridge for Mamoru, an interactive physical play system for early childhood (ages 3–6).
 
-[Organization](https://github.com/Maamoru) · [Frontend](https://github.com/Maamoru/Mamoru-FE) · [Game 1 & 2 IoT](https://github.com/Maamoru/Mamoru-Game-1-2) · [Game 3 IoT](https://github.com/Maamoru/Mamoru-Game-3)
+[Health check](https://api.maamoru.my.id/health) · [Organization](https://github.com/Maamoru) · [Frontend](https://github.com/Maamoru/Mamoru-FE) · [Game 1 & 2 IoT](https://github.com/Maamoru/Mamoru-Game-1-2) · [Game 3 IoT](https://github.com/Maamoru/Mamoru-Game-3)
 
 ## What it includes
 
@@ -10,11 +12,11 @@ Backend API and IoT MQTT bridge for Mamoru, an interactive physical play system 
 - **Database foundation.** Prisma ORM configured for PostgreSQL using `Ms` (master) and `Tr` (transaction) model naming conventions.
 - **MQTT client scaffold.** Configurable MQTT connection lifecycle and `/health` dependency reporting for PostgreSQL and MQTT.
 
-Current status: initial backend scaffold is ready. Domain models (`Ms*` / `Tr*`), game logic modules, and authentication routes are planned next.
+Current status: backend scaffold is deployed at [api.maamoru.my.id/health](https://api.maamoru.my.id/health) with live PostgreSQL and MQTT connectivity. Domain models (`Ms*` / `Tr*`), game logic modules, and authentication routes are planned next.
 
 ## Stack
 
-- Node.js 24, Express, TypeScript (ESM / `NodeNext`)
+- Node.js 24, Express 5, TypeScript 5.9 (ESM / `NodeNext`)
 - Prisma ORM with PostgreSQL (`@prisma/adapter-pg`, `pg`)
 - MQTT (`mqtt`)
 
@@ -61,10 +63,15 @@ npm run build
 
 These commands verify Prisma client generation and TypeScript compilation. End-to-end game and hardware integration tests are not yet added.
 
+## Deployment
+
+Built with the root `Dockerfile` (multi-stage Node 24 Alpine image exposing port `4001`) and deployed via Coolify to `https://api.maamoru.my.id`.
+
 ## Project layout
 
 ```text
 Mamoru-BE/
+├── Dockerfile
 ├── prisma/
 │   ├── schema.prisma
 │   └── seed.ts
