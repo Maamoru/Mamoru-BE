@@ -8,6 +8,7 @@ export const updateSettingSchema = z.object({
   soundEnabled: z.boolean().optional(),
   voiceoverEnabled: z.boolean().optional(),
   parentPinEnabled: z.boolean().optional(),
+  parentPin: z.string().regex(/^\d{4}$/, "PIN must be 4 digits").optional(),
 });
 
 export async function getParentSetting(userId: string) {

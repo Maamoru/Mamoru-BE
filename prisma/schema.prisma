@@ -115,6 +115,7 @@ model MsParentSetting {
   soundEnabled      Boolean  @default(true)
   voiceoverEnabled  Boolean  @default(true)
   parentPinEnabled  Boolean  @default(false)
+  parentPin         String   @default("1234") @db.VarChar(6)
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 }
