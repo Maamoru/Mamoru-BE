@@ -30,11 +30,11 @@ export async function listChildren(userId: string) {
     include: {
       sessions: {
         orderBy: { playedAt: "desc" },
-        take: 10,
+        take: 100,
       },
       observationNotes: {
         orderBy: { createdAt: "desc" },
-        take: 20,
+        take: 50,
       },
     },
   });
@@ -84,11 +84,11 @@ export async function updateChild(
     include: {
       sessions: {
         orderBy: { playedAt: "desc" },
-        take: 10,
+        take: 100,
       },
       observationNotes: {
         orderBy: { createdAt: "desc" },
-        take: 20,
+        take: 50,
       },
     },
   });
