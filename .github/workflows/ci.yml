@@ -44,6 +44,6 @@ jobs:
             echo "COOLIFY_TOKEN secret is not set; skipping deploy."
             exit 0
           fi
-          curl -fsSL -X GET \
+          curl -fsSL -X POST \
             -H "Authorization: Bearer $COOLIFY_TOKEN" \
             "https://host.yanzz.dev/api/v1/deploy?uuid=f4l388k4bgsiy0g0fvcfffzl&force=true"
