@@ -1,6 +1,17 @@
+import { EventEmitter } from "node:events";
 import mqtt, { type MqttClient } from "mqtt";
 
+export interface HardwareButtonEvent {
+  deviceId: string;
+  button: "RED" | "BLUE" | "YELLOW" | "GREEN";
+  action: "PRESS" | "RELEASE";
+  timestamp: string;
+}
+
+export const mqttEvents = new EventEmitter();
+
 let mqttClient: MqttClient | null = null;
+let lastDeviceHeartbeatAt: string | null = null;
 
 export function getMqttClient(): MqttClient | null {
   return mqttClient;
@@ -8,6 +19,60 @@ export function getMqttClient(): MqttClient | null {
 
 export function isMqttConnected(): boolean {
   return Boolean(mqttClient?.connected);
+}
+
+export function getLastDeviceHeartbeatAt(): string | null {
+  return lastDeviceHeartbeatAt;
+}
+
+function parseButtonPayload(
+  topic: string,
+  payloadBuffer: Buffer,
+): HardwareButtonEvent | null {
+  const parts = topic.split("/");
+  const deviceId = parts[2] ?? "unknown";
+  const rawText = payloadBuffer.toString("utf8").trim();
+
+  try {
+    const parsed = JSON.parse(rawText) as {
+      button?: string;
+      action?: string;
+    };
+    const button = parsed.button?.toUpperCase();
+    const action = (parsed.action ?? "PRESS").toUpperCase();
+
+    if (
+      (button === "RED" ||
+        button === "BLUE" ||
+        button === "YELLOW" ||
+        button === "GREEN") &&
+      (action === "PRESS" || action === "RELEASE")
+    ) {
+      return {
+        deviceId,
+        button,
+        action,
+        timestamp: new Date().toISOString(),
+      };
+    }
+  } catch {
+    const normalized = rawText.toUpperCase();
+    if (
+      normalized === "RED" ||
+      normalized === "BLUE" ||
+      normalized === "YELLOW" ||
+      normalized === "GREEN"
+    ) {
+      return {
+        deviceId,
+        button: normalized,
+        action: "PRESS",
+        timestamp: new Date().toISOString(),
+      };
+    }
+  }
+
+  return null;
 }
 
 export function connectMqtt(): MqttClient | null {
@@ -29,6 +94,25 @@ export function connectMqtt(): MqttClient | null {
 
   mqttClient.on("connect", () => {
     console.log(`[mqtt] connected to ${brokerUrl}`);
+    mqttClient?.subscribe([
+      "mamoru/device/+/button",
+      "mamoru/device/+/status",
+    ]);
+  });
+
+  mqttClient.on("message", (topic, payload) => {
+    if (topic.endsWith("/status")) {
+      lastDeviceHeartbeatAt = new Date().toISOString();
+      return;
+    }
+
+    if (topic.endsWith("/button")) {
+      lastDeviceHeartbeatAt = new Date().toISOString();
+      const event = parseButtonPayload(topic, payload);
+      if (event) {
+        mqttEvents.emit("button", event);
+      }
+    }
   });
 
   mqttClient.on("error", (error) => {

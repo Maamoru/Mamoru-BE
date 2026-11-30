@@ -36,6 +36,8 @@ Environment variables are loaded automatically from `.env` via `dotenv/config`. 
 | Method | Path | Auth | Purpose |
 | --- | --- | --- | --- |
 | `GET` | `/health` | Public | Returns service status and PostgreSQL / MQTT connectivity |
+| `GET` | `/docs` | Public | Interactive Swagger UI API documentation |
+| `GET` | `/docs/openapi.json` | Public | Raw OpenAPI 3.0 JSON specification |
 
 ## Configuration
 

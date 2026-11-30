@@ -6,3 +6,153 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+enum MascotType {
+  GIRAFFE
+  DINO
+  KOALA
+}
+
+enum GameMode {
+  TEAJI
+  FEED_MASCOT
+  COLOR_TRAIN
+}
+
+model MsUser {
+  id               String              @id
+  name             String
+  email            String              @unique
+  emailVerified    Boolean             @default(false)
+  image            String?
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+  sessions         TrSession[]
+  accounts         MsAccount[]
+  children         MsChild[]
+  setting          MsParentSetting?
+  observationNotes TrObservationNote[]
+}
+
+model TrSession {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      MsUser   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model MsAccount {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  MsUser    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@unique([providerId, accountId])
+  @@index([userId])
+}
+
+model TrVerification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+}
+
+model MsChild {
+  id               String              @id @default(cuid())
+  userId           String
+  user             MsUser              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name             String              @db.VarChar(80)
+  age              Int                 @default(5)
+  mascot           MascotType          @default(GIRAFFE)
+  level            Int                 @default(1)
+  starsWeek        Int                 @default(0)
+  starsMonth       Int                 @default(0)
+  starsAll         Int                 @default(0)
+  streak           Int                 @default(1)
+  dailyMinutes     Int                 @default(0)
+  dailyLimit       Int                 @default(20)
+  motorikScore     Int                 @default(68)
+  fokusScore       Int                 @default(65)
+  sekuensiasiScore Int                 @default(62)
+  warnaScore       Int                 @default(70)
+  interests        String[]            @default(["hewan", "warna"])
+  unlockedBadges   String[]            @default(["sahabat-jerapah"])
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+  sessions         TrGameSession[]
+  observationNotes TrObservationNote[]
+
+  @@index([userId])
+}
+
+model MsParentSetting {
+  id                String   @id @default(cuid())
+  userId            String   @unique
+  user              MsUser   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dailyLimitMinutes Int      @default(20)
+  soundEnabled      Boolean  @default(true)
+  voiceoverEnabled  Boolean  @default(true)
+  parentPinEnabled  Boolean  @default(false)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model TrGameSession {
+  id              String   @id @default(cuid())
+  childId         String
+  child           MsChild  @relation(fields: [childId], references: [id], onDelete: Cascade)
+  gameMode        GameMode
+  score           Int
+  maxScore        Int
+  accuracy        Int
+  durationSeconds Int
+  starsEarned     Int
+  roundsData      Json?
+  playedAt        DateTime @default(now())
+
+  @@index([childId, playedAt])
+}
+
+model TrObservationNote {
+  id        String   @id @default(cuid())
+  childId   String
+  child     MsChild  @relation(fields: [childId], references: [id], onDelete: Cascade)
+  userId    String
+  user      MsUser   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  content   String   @db.VarChar(500)
+  createdAt DateTime @default(now())
+
+  @@index([childId, createdAt])
+}
+
+model TrContactMessage {
+  id        String   @id @default(cuid())
+  name      String   @db.VarChar(120)
+  email     String   @db.VarChar(160)
+  message   String   @db.VarChar(2000)
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
