@@ -12,6 +12,7 @@ export const mqttEvents = new EventEmitter();
 
 let mqttClient: MqttClient | null = null;
 let lastDeviceHeartbeatAt: string | null = null;
+let lastDeviceOnline = false;
 
 export function getMqttClient(): MqttClient | null {
   return mqttClient;
@@ -23,6 +24,14 @@ export function isMqttConnected(): boolean {
 
 export function getLastDeviceHeartbeatAt(): string | null {
   return lastDeviceHeartbeatAt;
+}
+
+export function isHardwareDeviceOnline(): boolean {
+  if (!isMqttConnected() || !lastDeviceOnline || !lastDeviceHeartbeatAt) {
+    return false;
+  }
+  const ageMs = Date.now() - new Date(lastDeviceHeartbeatAt).getTime();
+  return ageMs <= 45_000;
 }
 
 function parseButtonPayload(
@@ -102,11 +111,21 @@ export function connectMqtt(): MqttClient | null {
 
   mqttClient.on("message", (topic, payload) => {
     if (topic.endsWith("/status")) {
-      lastDeviceHeartbeatAt = new Date().toISOString();
+      const rawText = payload.toString("utf8").trim();
+      try {
+        const parsed = JSON.parse(rawText) as { online?: boolean };
+        lastDeviceOnline = parsed.online !== false;
+      } catch {
+        lastDeviceOnline = rawText.toLowerCase() !== "offline";
+      }
+      if (lastDeviceOnline) {
+        lastDeviceHeartbeatAt = new Date().toISOString();
+      }
       return;
     }
 
     if (topic.endsWith("/button")) {
+      lastDeviceOnline = true;
       lastDeviceHeartbeatAt = new Date().toISOString();
       const event = parseButtonPayload(topic, payload);
       if (event) {

@@ -2,6 +2,7 @@ import { z } from "zod";
 import {
   getLastDeviceHeartbeatAt,
   getMqttClient,
+  isHardwareDeviceOnline,
   isMqttConnected,
   prisma,
 } from "../../config/index.js";
@@ -182,19 +183,24 @@ export async function recordGameSession(userId: string, rawInput: unknown) {
 }
 
 export function getDeviceReadiness() {
+  const mqttReady = isMqttConnected();
+  const hardwareOnline = isHardwareDeviceOnline();
+
   return {
-    mqttConnected: isMqttConnected(),
+    appMode: process.env.APP_MODE === "production" ? "production" : "demo",
+    mqttConnected: mqttReady,
+    hardwareOnline,
     lastHeartbeatAt: getLastDeviceHeartbeatAt(),
     devices: [
       {
         key: "GAME_1_2_BUTTONS",
-        name: "Arka 4-Button Controller (Game 1 & 2)",
+        name: "Mamoru 4-Button IoT Controller (Kedai Teaji & Pesta Makan)",
         modes: ["TEAJI", "FEED_MASCOT"],
-        status: isMqttConnected() ? "READY" : "OFFLINE",
+        status: hardwareOnline ? "READY" : mqttReady ? "STANDBY" : "OFFLINE",
       },
       {
         key: "GAME_3_BALL_SENSOR",
-        name: "Color Train Ball Sensor (Game 3)",
+        name: "Mamoru Color Train Ball Sensor (Gerbong Warna)",
         modes: ["COLOR_TRAIN"],
         status: "COMING_SOON",
       },
