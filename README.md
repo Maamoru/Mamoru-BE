@@ -11,6 +11,7 @@
 <p align="center">
   <a href="https://api.maamoru.my.id/health">Live Health Check</a> ·
   <a href="https://maamoru.my.id">Live Frontend</a> ·
+  <a href="https://youtu.be/e2guijHJPCM">Video Demo (YouTube)</a> ·
   <a href="https://github.com/Maamoru/Mamoru-FE">Frontend</a> ·
   <a href="https://github.com/Maamoru/Mamoru-Game-1-2">IoT Game 1 &amp; 2</a> ·
   <a href="https://github.com/Maamoru/Mamoru-Game-3">IoT Game 3</a>
